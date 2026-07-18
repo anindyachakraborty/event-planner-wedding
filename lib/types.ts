@@ -130,11 +130,16 @@ export interface EntryPlan {
   order: number;
 }
 
+export type BudgetSide = "Bride's Family" | "Groom's Family" | "Shared";
+
+export const BUDGET_SIDES: BudgetSide[] = ["Bride's Family", "Groom's Family", "Shared"];
+
 export interface BudgetEntry {
   id: string;
   category: string;
   eventId?: string;
   vendorId?: string;
+  side?: BudgetSide;
   estimated: number;
   actual: number;
   paid: number;

@@ -12,6 +12,80 @@ Auth + Firestore. No Vercel, no Supabase, no credit card required.
 
 ---
 
+## Quick Start — run it locally right now (no Firebase account needed)
+
+This runs the whole app on your machine against the Firebase Local Emulator Suite — a fake local
+Firebase that needs no real project, no credit card, and no internet after the one-time download.
+Good for trying the app out or developing new features before you ever touch the real cloud
+project. You'll need [Node.js](https://nodejs.org) 18+ and a JDK (the Firestore emulator runs on
+Java — `java -version` in a terminal to check; if missing, install any JDK 11+, e.g. from
+[adoptium.net](https://adoptium.net)).
+
+Open **three terminals** in the project folder (`C:\Coding\planner` on this machine) and run one
+command in each:
+
+```bash
+# 1) Install dependencies (first time only)
+npm install
+cp .env.local.example .env.local
+```
+
+Then edit `.env.local` and set:
+
+```
+NEXT_PUBLIC_USE_FIREBASE_EMULATOR=true
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-planner
+```
+
+(the six `NEXT_PUBLIC_FIREBASE_*` keys can be left as placeholder values from `.env.local.example`
+— the emulator never checks them against a real Firebase backend).
+
+**Terminal 1 — start the emulators** (leave this running):
+
+```bash
+npm run emulators
+```
+
+Wait for `All emulators ready! It is now safe to connect your app.` The first run downloads the
+emulator binaries (~1 minute); every run after that is instant. Data persists in `./emulator-data/`
+between restarts.
+
+**Terminal 2 — seed accounts + starter data** (one-off, re-run any time to reset the data):
+
+```bash
+npm run seed:emulator
+```
+
+This prints 3 account emails + passwords to the terminal — copy them now, they won't be shown
+again:
+
+- **Admin** — `anindya@planner.local` (full access)
+- **Member** — `triparna@planner.local` (can only edit tasks assigned to her)
+- **Dev sample login** — `dev@planner.local` (also admin, for quick local testing)
+
+**Terminal 3 — run the app:**
+
+```bash
+npm run dev
+```
+
+Open **http://localhost:3000**, click "Begin Planning," and sign in with any of the accounts
+above. You're now looking at the real app — Event Planning, Vendor Bookings Tracker, Dresses,
+Decorations, Budget, Catering, Photography, Bride & Groom Entry, and Tasks — all backed by the
+local emulator. Nothing here touches your real Firebase project or costs anything.
+
+Extra tools while developing locally:
+- **Emulator UI** — `http://127.0.0.1:4000` — browse/edit Firestore documents and Auth users
+  directly in your browser.
+- To wipe and start over: stop the emulator (Ctrl+C in terminal 1), delete the `emulator-data/`
+  folder, restart `npm run emulators`, then `npm run seed:emulator` again.
+- Set `NEXT_PUBLIC_USE_FIREBASE_EMULATOR=false` (or delete the line) in `.env.local` whenever you
+  want `npm run dev` to point at your real cloud Firebase project instead.
+
+When you're ready to put this on the internet for real, continue below.
+
+---
+
 ## 1. Create the Firebase project
 
 1. Go to [console.firebase.google.com](https://console.firebase.google.com) → **Add project** →
@@ -75,6 +149,9 @@ npm run dev
 
 Visit `http://localhost:3000`, click "Begin Planning," and sign in with one of the accounts above.
 
+(Prefer to run locally without a real Firebase project at all? See **Quick Start** at the top of
+this file — same steps, but against the Firebase Local Emulator Suite.)
+
 ## 6. Build & deploy to Firebase Hosting
 
 ```bash
@@ -121,6 +198,11 @@ the cloud regardless of which laptop deploys to it.
   "Add" buttons on each page — everything writes straight to Firestore in real time.
 - **Vendor urgency colors** (red/orange/yellow/green) on the Vendor Bookings Tracker update
   automatically based on today's date vs. each category's typical lead time — no action needed.
+- **Budget lines are split by family**: each budget entry has a "Whose budget is this?" field
+  (Bride's Family / Groom's Family / Shared). The Budget page shows separate running totals per
+  family alongside the overall totals. Seeded defaults: ₹3,00,000 Engagement budget and
+  ₹10,00,000 Wedding budget, each per family (₹13,00,000 per side, ₹26,00,000 combined) — edit or
+  add more granular category-level lines (venue, catering, etc.) under either family as needed.
 
 ## Manual test checklist after any change
 

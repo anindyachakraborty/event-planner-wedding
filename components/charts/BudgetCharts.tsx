@@ -19,7 +19,7 @@ const COLORS = ["#1f6f54", "#c9a24b", "#8fbfab", "#e0c485"];
 
 export function BudgetBarChart({ entries }: { entries: BudgetEntry[] }) {
   const data = entries.map((e) => ({
-    name: e.category,
+    name: e.side && e.side !== "Shared" ? `${e.category} (${e.side})` : e.category,
     Estimated: e.estimated,
     Actual: e.actual,
   }));

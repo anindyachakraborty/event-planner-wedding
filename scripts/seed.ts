@@ -32,8 +32,18 @@ function loadServiceAccount() {
   return JSON.parse(readFileSync(path, "utf-8"));
 }
 
+const usingEmulator = !!process.env.FIRESTORE_EMULATOR_HOST || !!process.env.FIREBASE_AUTH_EMULATOR_HOST;
+
 if (!getApps().length) {
-  initializeApp({ credential: cert(loadServiceAccount()) });
+  if (usingEmulator) {
+    // The Admin SDK talks to the emulator over plain HTTP and needs no real
+    // credentials — just a project ID matching what the client SDK uses.
+    initializeApp({
+      projectId: process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-planner",
+    });
+  } else {
+    initializeApp({ credential: cert(loadServiceAccount()) });
+  }
 }
 
 const auth = getAuth();
@@ -70,7 +80,11 @@ async function upsertUser(account: SeedAccount) {
 }
 
 async function main() {
-  console.log("Seeding Firebase Auth users + Firestore profiles...");
+  console.log(
+    usingEmulator
+      ? "Seeding the Firebase Local Emulator Suite (Auth + Firestore)...\n"
+      : "Seeding Firebase Auth users + Firestore profiles...\n"
+  );
 
   const accounts: SeedAccount[] = [
     {
@@ -207,12 +221,12 @@ async function main() {
   console.log(`Seeded ${entries.length} entry plans.`);
 
   // ---- Budget ----
+  // Each family (side) budgets separately: Engagement 3L per house, Wedding 10L per house.
   const budgetEntries = [
-    { category: "Venue", eventId: "wedding", estimated: 500000, actual: 0, paid: 0, dueDate: "", notes: "" },
-    { category: "Catering", eventId: "wedding", estimated: 400000, actual: 0, paid: 0, dueDate: "", notes: "" },
-    { category: "Decoration", eventId: "wedding", estimated: 150000, actual: 0, paid: 0, dueDate: "", notes: "" },
-    { category: "Photography", eventId: "wedding", estimated: 120000, actual: 0, paid: 0, dueDate: "", notes: "" },
-    { category: "Attire", eventId: "wedding", estimated: 300000, actual: 0, paid: 0, dueDate: "", notes: "" },
+    { category: "Engagement Budget", eventId: "engagement", side: "Bride's Family", estimated: 300000, actual: 0, paid: 0, dueDate: "", notes: "" },
+    { category: "Engagement Budget", eventId: "engagement", side: "Groom's Family", estimated: 300000, actual: 0, paid: 0, dueDate: "", notes: "" },
+    { category: "Wedding Budget", eventId: "wedding", side: "Bride's Family", estimated: 1000000, actual: 0, paid: 0, dueDate: "", notes: "" },
+    { category: "Wedding Budget", eventId: "wedding", side: "Groom's Family", estimated: 1000000, actual: 0, paid: 0, dueDate: "", notes: "" },
   ];
   for (const b of budgetEntries) await db.collection("budgetEntries").add(b);
   console.log(`Seeded ${budgetEntries.length} budget lines.`);

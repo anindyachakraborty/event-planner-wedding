@@ -20,7 +20,15 @@ Firestore), `next-themes` for dark mode.
 - `npm run build` — `next build`, emits static site to `out/`
 - `npm run seed` — seeds Firestore + creates the 3 Auth accounts (admin, member, dev sample login);
   needs `service-account.json` in the repo root (git-ignored)
+- `npm run emulators` — starts the Firebase Local Emulator Suite (Auth + Firestore + Hosting),
+  persists to `./emulator-data/` (git-ignored) across restarts
+- `npm run seed:emulator` — same seed data as `npm run seed`, targeted at the running emulators
+  instead of a real project (no service account needed)
 - `npm run deploy` — build + `firebase deploy` (hosting + firestore rules/indexes)
+
+Set `NEXT_PUBLIC_USE_FIREBASE_EMULATOR=true` in `.env.local` to point the Next.js client at the
+emulators (`lib/firebase/client.ts` calls `connectAuthEmulator`/`connectFirestoreEmulator` when
+this flag is set) — this is the fastest way to run/test the app without a real Firebase project.
 
 ## Auth model — do not break this invariant
 
@@ -46,6 +54,11 @@ typed.
 Vendor booking urgency (`lib/urgency.ts`) is ratio-based: days remaining until the booking's event
 date, divided by that category's typical lead time (`CATEGORY_LEAD_TIME_DAYS`). Only applies to
 `status === "Not Booked"`.
+
+`BudgetEntry.side` (`BudgetSide` = `"Bride's Family" | "Groom's Family" | "Shared"`, see
+`lib/types.ts`) attributes each budget line to a family so the Budget page can total per side, not
+just per category. Seed defaults (`scripts/seed.ts`): ₹3,00,000 Engagement + ₹10,00,000 Wedding,
+each duplicated once per family.
 
 ## Theming
 

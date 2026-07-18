@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig: FirebaseOptions = {
@@ -16,3 +16,17 @@ export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+
+// Local development: point the client SDK at the Firebase Local Emulator Suite
+// instead of a real cloud project. Guarded so Next's Fast Refresh doesn't try
+// to reconnect (which throws) on every hot reload.
+const useEmulator = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true";
+
+if (useEmulator && typeof window !== "undefined") {
+  const globalWithFlag = globalThis as unknown as { __firebaseEmulatorsConnected?: boolean };
+  if (!globalWithFlag.__firebaseEmulatorsConnected) {
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    globalWithFlag.__firebaseEmulatorsConnected = true;
+  }
+}
