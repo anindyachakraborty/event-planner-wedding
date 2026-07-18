@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Ivory / emerald / gold light theme */
+    --background: 40 38% 97%;
+    --foreground: 160 30% 12%;
+
+    --card: 40 45% 99%;
+    --card-foreground: 160 30% 12%;
+
+    --popover: 40 45% 99%;
+    --popover-foreground: 160 30% 12%;
+
+    --primary: 160 55% 22%;
+    --primary-foreground: 40 45% 98%;
+
+    --secondary: 40 30% 92%;
+    --secondary-foreground: 160 30% 15%;
+
+    --gold: 42 65% 52%;
+    --gold-foreground: 42 45% 12%;
+
+    --muted: 40 20% 90%;
+    --muted-foreground: 160 10% 40%;
+
+    --accent: 42 65% 90%;
+    --accent-foreground: 160 30% 15%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 40 20% 87%;
+    --input: 40 20% 87%;
+    --ring: 160 55% 30%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* Dark gray with emerald/gold accents */
+    --background: 160 12% 9%;
+    --foreground: 40 30% 92%;
+
+    --card: 160 10% 12%;
+    --card-foreground: 40 30% 92%;
+
+    --popover: 160 10% 12%;
+    --popover-foreground: 40 30% 92%;
+
+    --primary: 152 45% 55%;
+    --primary-foreground: 160 30% 10%;
+
+    --secondary: 160 8% 18%;
+    --secondary-foreground: 40 30% 92%;
+
+    --gold: 42 60% 58%;
+    --gold-foreground: 42 45% 10%;
+
+    --muted: 160 8% 18%;
+    --muted-foreground: 40 12% 65%;
+
+    --accent: 160 8% 20%;
+    --accent-foreground: 40 30% 92%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 160 8% 20%;
+    --input: 160 8% 20%;
+    --ring: 152 45% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
